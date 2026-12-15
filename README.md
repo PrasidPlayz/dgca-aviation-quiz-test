@@ -2,9 +2,11 @@
 
 An independent DGCA-focused aviation practice question bank for CPL and ATPL students.
 
-## Website
+## Test website
 
-https://prasidplayz.github.io/dgca-aviation-quiz/
+The test deployment is not live yet. Follow [AUTH_SETUP.md](AUTH_SETUP.md) to configure the free Cloudflare Worker and D1 backend.
+
+Production website (unchanged): https://prasidplayz.github.io/dgca-aviation-quiz/
 
 ## Repository guide
 
@@ -24,6 +26,11 @@ https://prasidplayz.github.io/dgca-aviation-quiz/
 ### Index and website
 - `atpl-question-bank-index.json` — ATPL bank inventory, completion counts, release status and syllabus notes.
 - `index.html` — Website, user interface and quiz application.
+- `auth-client.js` — Frontend sign-in gate and session check.
+- `src/index.js` — Cloudflare Worker authentication API.
+- `schema.sql` — D1 account and session schema.
+- `wrangler.toml` — Cloudflare deployment configuration.
+- `AUTH_SETUP.md` — Free-tier setup and deployment guide.
 
 ## Question bank format
 
