@@ -25,7 +25,7 @@
   async function api(path,body){
     const response=await fetch("/api/auth/"+path,{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
     const data=await response.json().catch(()=>({}));
-    if(!response.ok)throw new Error(data.error||"Unable to sign in.");
+    if(!response.ok)throw new Error(data.diagnostic?(data.error+" ("+data.diagnostic+")"):(data.error||"Unable to sign in."));
     return data;
   }
   async function checkSession(){
