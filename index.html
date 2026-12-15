@@ -672,6 +672,43 @@ html[data-level="atpl"] .site-footer a{color:#ffbd8a}
 html[data-level="atpl"] .site-footer a:hover{color:#ffe0ce}
 html[data-level="atpl"] .site-footer-bottom{border-top-color:rgba(255,151,111,.16);color:#a88b86}
 @media(max-width:680px){.site-footer{margin-top:24px;padding:22px 17px 16px;border-radius:17px}.site-footer-top{display:block}.site-footer-grid{grid-template-columns:1fr;gap:18px;padding:20px 0}.site-footer-bottom{display:grid;gap:5px}}
+
+
+/* SKYLead motion system · lightweight CSS/SVG, no external animation libraries */
+:root{--sky-accent:#45baff;--sky-accent-soft:rgba(69,186,255,.2);--sky-glow:rgba(69,186,255,.14)}
+html[data-level="atpl"]{--sky-accent:#ff6b55;--sky-accent-soft:rgba(255,107,85,.2);--sky-glow:rgba(255,76,73,.15)}
+@keyframes skyRadarRotate{to{transform:rotate(360deg)}}
+@keyframes skyRadarPulse{0%,100%{opacity:.28;transform:scale(.96)}50%{opacity:.72;transform:scale(1.035)}}
+@keyframes skyRouteFlow{to{stroke-dashoffset:-140}}
+@keyframes skySignalBlink{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes skyAmbient{0%,100%{opacity:.42}50%{opacity:.8}}
+@keyframes skyFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-7px,0)}}
+.home-hero{isolation:isolate}
+.home-hero:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 78% 45%,var(--sky-glow),transparent 42%);animation:skyAmbient 8s ease-in-out infinite}
+.hero-art{--sky-pointer-x:50%;--sky-pointer-y:50%}
+.hero-art:before{content:"";position:absolute;inset:5%;z-index:1;pointer-events:none;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg,transparent 270deg,var(--sky-accent-soft) 315deg,transparent 360deg);-webkit-mask:radial-gradient(circle,transparent 0 24%,#000 25% 100%);mask:radial-gradient(circle,transparent 0 24%,#000 25% 100%);animation:skyRadarRotate 13s linear infinite}
+.hero-art:after{content:"";position:absolute;z-index:1;pointer-events:none;left:var(--sky-pointer-x);top:var(--sky-pointer-y);width:42%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,var(--sky-glow),transparent 68%);opacity:.6;transition:left .25s ease,top .25s ease}
+.hero-art .radar-ring{animation:skyRadarPulse 6s ease-in-out infinite}
+.hero-art .ring-two{animation-delay:-3s}
+.hero-art svg path:first-child{stroke-dasharray:7 11;animation:skyRouteFlow 12s linear infinite}
+.hero-art svg circle:last-child{animation:skySignalBlink 2.2s ease-in-out infinite}
+.hero-art svg{animation:skyFloat 7s ease-in-out infinite}
+.subject-card,.atpl-subject-card,.atpl-aircraft-card,.daily-brief,.dash-stat{will-change:transform}
+.subject-card,.atpl-subject-card,.atpl-aircraft-card{transition:transform .28s cubic-bezier(.2,.75,.25,1),border-color .28s,box-shadow .28s}
+.subject-card:hover,.atpl-subject-card:hover,.atpl-aircraft-card:hover{transform:translateY(-5px);box-shadow:0 18px 38px rgba(0,0,0,.24)}
+html[data-level="atpl"] .subject-card:hover,html[data-level="atpl"] .atpl-subject-card:hover,html[data-level="atpl"] .atpl-aircraft-card:hover{box-shadow:0 18px 38px rgba(0,0,0,.3),0 0 22px rgba(255,87,77,.08)}
+.hero-link,.about-btn,.primary{position:relative;overflow:hidden}
+.hero-link:after,.about-btn:after,.primary:after{content:"";position:absolute;top:-80%;left:-45%;width:28%;height:260%;transform:rotate(24deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);transition:left .65s ease}
+.hero-link:hover:after,.about-btn:hover:after,.primary:hover:after{left:130%}
+html[data-level="atpl"] .hero-art:before{background:conic-gradient(from 0deg,transparent 0deg,transparent 270deg,rgba(255,104,82,.22) 315deg,transparent 360deg)}
+html[data-level="atpl"] .hero-art:after{background:radial-gradient(circle,rgba(255,91,72,.18),transparent 68%)}
+@media(max-width:650px){.hero-art{min-height:205px}.hero-art:before{inset:2%}.home-hero:after{background:radial-gradient(ellipse at 50% 70%,var(--sky-glow),transparent 55%)}}
+@media(prefers-reduced-motion:reduce){.home-hero:after,.hero-art:before,.hero-art:after,.hero-art .radar-ring,.hero-art svg,.hero-art svg path:first-child,.hero-art svg circle:last-child{animation:none!important;transition:none!important}.subject-card:hover,.atpl-subject-card:hover,.atpl-aircraft-card:hover{transform:none}}
+
+@media(prefers-reduced-motion:no-preference){
+ .sky-motion-ready{opacity:0;transform:translate3d(0,16px,0);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1);transition-delay:var(--sky-reveal-delay,0ms)}
+ .sky-motion-ready.sky-motion-visible{opacity:1;transform:translate3d(0,0,0)}
+}
 </style></head><body class="auth-locked"><style>
 body.auth-locked{overflow:hidden}
 #authGate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:rgba(5,8,14,.95);backdrop-filter:blur(16px);color:#f8fafc}
@@ -931,4 +968,31 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',(
 function syncSubjectCards(){const v=$('subject').value;document.querySelectorAll('[data-card]').forEach(card=>{const active=card.dataset.card===v;card.classList.toggle('is-selected',active);card.setAttribute('aria-current',active?'true':'false')});$('selectedSubjectName').textContent=v==='meteorology'?'Aviation Meteorology':'General Navigation & Aviation Instruments';$('selectedSubjectMeta').textContent=v==='meteorology'?'9 sections · 200 questions':'10 sections · 200 questions'}
 document.querySelectorAll('[data-subject]').forEach(btn=>btn.addEventListener('click',()=>{$('subject').value=btn.dataset.subject;syncSubjectCards();clearInterval(timer);$('resume').classList.add('hidden');loadBank();$('launchTitle').textContent='Ready for takeoff?';$('launchPanel')?.scrollIntoView({behavior:'smooth',block:'center'})}));
 $('quizHome').onclick=()=>{save('home');clearInterval(timer);$('quiz').classList.add('hidden');$('home').classList.remove('hidden');$('resume').classList.toggle('hidden',!localStorage.getItem(storeKey()));window.scrollTo(0,0)};$('resultsHome').onclick=()=>{$('results').classList.add('hidden');$('home').classList.remove('hidden');window.scrollTo(0,0)};$('subject').onchange=()=>{clearInterval(timer);$('resume').classList.add('hidden');syncSubjectCards();loadBank()};$('start').onclick=()=>begin();$('resume').onclick=()=>{begin(true);save('quiz')};$('clear').onclick=()=>{localStorage.removeItem(storeKey());$('resume').classList.add('hidden')};$('prev').onclick=()=>{if(i){i--;save();draw()}};$('next').onclick=()=>{if(i<items.length-1){i++;save();draw()}else finish()};$('mark').onclick=()=>{f[items[i].id]=!f[items[i].id];save();draw()};$('finish').onclick=()=>{if(confirm('Finish this attempt and view your score?'))finish()};$('reviewBtn').onclick=review;$('retry').onclick=()=>{localStorage.removeItem(storeKey());$('results').classList.add('hidden');$('home').classList.remove('hidden');$('resume').classList.add('hidden')};$("showSupportQr").onclick=()=>{$("supportQr").classList.toggle("show");$("showSupportQr").textContent=$("supportQr").classList.contains("show")?"Hide QR code":"Show UPI QR code"};syncSubjectCards();syncModeCards();initAtplChoices();init();
+</script><script>
+/* SkyLead motion orchestration: reveal on entry and gentle radar pointer response. */
+(function(){
+ const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const hero=document.querySelector('.hero-art');
+ if(hero&&!reduce&&window.matchMedia('(pointer:fine)').matches){
+  hero.addEventListener('pointermove',function(event){
+   const rect=hero.getBoundingClientRect();
+   hero.style.setProperty('--sky-pointer-x',((event.clientX-rect.left)/rect.width*100)+'%');
+   hero.style.setProperty('--sky-pointer-y',((event.clientY-rect.top)/rect.height*100)+'%');
+  },{passive:true});
+  hero.addEventListener('pointerleave',function(){hero.style.setProperty('--sky-pointer-x','50%');hero.style.setProperty('--sky-pointer-y','50%');},{passive:true});
+ }
+ if(reduce||!('IntersectionObserver' in window))return;
+ const targets=document.querySelectorAll('.home-dashboard > .panel,.home-dashboard > .dashboard-stats,.home-dashboard > .daily-section,.home-dashboard > .subject-library,.home-dashboard > .launch-panel,.subject-card,.atpl-section,.atpl-aircraft-card,.site-footer');
+ if(!targets.length)return;
+ const observer=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+   if(entry.isIntersecting){entry.target.classList.add('sky-motion-visible');observer.unobserve(entry.target);}
+  });
+ },{threshold:.08,rootMargin:'0px 0px -35px 0px'});
+ targets.forEach((element,index)=>{
+  element.classList.add('sky-motion-ready');
+  element.style.setProperty('--sky-reveal-delay',Math.min(index%5,4)*65+'ms');
+  observer.observe(element);
+ });
+})();
 </script><script src="auth-client.js"></script></body></html>
