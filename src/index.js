@@ -8,7 +8,7 @@ const sha = async (s) => b64u(await crypto.subtle.digest("SHA-256",enc.encode(s)
 const setCookie = (n,v,age) => n+"="+v+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age="+age;
 const clearCookie = (n) => setCookie(n,"",0);
 const getCookie = (r,n) => (r.headers.get("Cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith(n+"="))?.slice(n.length+1);
-const userView = (u) => ({id:u.id,email:u.email,name:u.display_name||u.email.split("@")[0],createdAt:u.created_at});
+const userView = (u) => ({id:u.id,email:u.email,name:u.display_name||u.email.split("@")[0],createdAt:u.created_at,googleLinked:!!u.google_sub});
 
 async function hashPassword(password,saltText) {
   const salt=saltText?unb64u(saltText):crypto.getRandomValues(new Uint8Array(16));
@@ -24,7 +24,7 @@ async function session(db,userId,headers) {
 async function me(request,env) {
   const token=getCookie(request,"skylead_session");
   if(!token)return null;
-  return await env.DB.prepare("SELECT users.id,users.email,users.display_name,users.created_at FROM sessions JOIN users ON users.id=sessions.user_id WHERE sessions.token_hash=? AND sessions.expires_at>?")
+  return await env.DB.prepare("SELECT users.id,users.email,users.display_name,users.created_at,users.google_sub FROM sessions JOIN users ON users.id=sessions.user_id WHERE sessions.token_hash=? AND sessions.expires_at>?")
     .bind(await sha(token),Math.floor(Date.now()/1000)).first();
 }
 async function limited(request,env,email,kind) {
@@ -86,6 +86,22 @@ export default {
     if(token)await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await sha(token)).run();
     return json({ok:true},200,{"set-cookie":clearCookie("skylead_session")});
    }
+   if(path==="/api/auth/google/link"&&request.method==="GET"){
+    const current=await me(request,env);
+    if(!current)return json({error:"Please sign in before linking Google."},401);
+    if(current.google_sub)return json({error:"A Google account is already linked."},409);
+    if(!env.GOOGLE_CLIENT_ID)return json({error:"Google sign-in is not configured yet."},503);
+    const state=random(24),nonce=random(24),verifier=random(32),challenge=b64u(await crypto.subtle.digest("SHA-256",enc.encode(verifier)));
+    const callback=new URL("/api/auth/google/callback",url.origin).href;
+    const google=new URL("https://accounts.google.com/o/oauth2/v2/auth");
+    google.search=new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,redirect_uri:callback,response_type:"code",scope:"openid email profile",state,nonce,code_challenge:challenge,code_challenge_method:"S256",prompt:"select_account"});
+    const headers=new Headers({location:google.href});
+    headers.append("set-cookie",setCookie("skylead_oauth_state",state,600));
+    headers.append("set-cookie",setCookie("skylead_oauth_nonce",nonce,600));
+    headers.append("set-cookie",setCookie("skylead_oauth_verifier",verifier,600));
+    headers.append("set-cookie",setCookie("skylead_oauth_intent","link",600));
+    return new Response(null,{status:302,headers});
+   }
    if(path==="/api/auth/google"&&request.method==="GET"){
     if(!env.GOOGLE_CLIENT_ID)return json({error:"Google sign-in is not configured yet."},503);
     const state=random(24),nonce=random(24),verifier=random(32),challenge=b64u(await crypto.subtle.digest("SHA-256",enc.encode(verifier)));
@@ -96,6 +112,7 @@ export default {
     headers.append("set-cookie",setCookie("skylead_oauth_state",state,600));
     headers.append("set-cookie",setCookie("skylead_oauth_nonce",nonce,600));
     headers.append("set-cookie",setCookie("skylead_oauth_verifier",verifier,600));
+    headers.append("set-cookie",setCookie("skylead_oauth_intent","login",600));
     return new Response(null,{status:302,headers});
    }
    if(path==="/api/auth/google/callback"&&request.method==="GET"){
@@ -105,13 +122,24 @@ export default {
     const tokenRes=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({code,client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,redirect_uri:callback,grant_type:"authorization_code",code_verifier:verifier})});
     if(!tokenRes.ok)return json({error:"Google sign-in could not be completed."},401);
     const tokens=await tokenRes.json(),claims=await googleClaims(tokens.id_token,env.GOOGLE_CLIENT_ID,nonce);
+    if(getCookie(request,"skylead_oauth_intent")==="link"){
+     const current=await me(request,env);
+     if(!current)return json({error:"Your SkyLead session expired. Sign in and try linking again."},401);
+     const owner=await env.DB.prepare("SELECT id FROM users WHERE google_sub=?").bind(claims.sub).first();
+     if(owner&&owner.id!==current.id)return json({error:"That Google account is already linked to another SkyLead account."},409);
+     if(current.google_sub&&current.google_sub!==claims.sub)return json({error:"A different Google account is already linked."},409);
+     await env.DB.prepare("UPDATE users SET google_sub=? WHERE id=?").bind(claims.sub,current.id).run();
+     const headers=new Headers({location:"/?google_linked=1"});
+     for(const n of ["skylead_oauth_state","skylead_oauth_nonce","skylead_oauth_verifier","skylead_oauth_intent"])headers.append("set-cookie",clearCookie(n));
+     return new Response(null,{status:302,headers});
+    }
     const email=String(claims.email).toLowerCase(),now=Math.floor(Date.now()/1000);
     let u=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind(email).first();
     if(u&&u.google_sub&&u.google_sub!==claims.sub)return json({error:"This email is linked to another Google account."},409);
     if(!u){const id=crypto.randomUUID();await env.DB.prepare("INSERT INTO users (id,email,google_sub,display_name,created_at) VALUES (?,?,?,?,?)").bind(id,email,claims.sub,claims.name||null,now).run();u={id,email,display_name:claims.name||null,created_at:now};}
     else if(!u.google_sub)await env.DB.prepare("UPDATE users SET google_sub=?,display_name=COALESCE(display_name,?) WHERE id=?").bind(claims.sub,claims.name||null,u.id).run();
     const headers=new Headers({location:"/"});await session(env.DB,u.id,headers);
-    for(const n of ["skylead_oauth_state","skylead_oauth_nonce","skylead_oauth_verifier"])headers.append("set-cookie",clearCookie(n));
+    for(const n of ["skylead_oauth_state","skylead_oauth_nonce","skylead_oauth_verifier","skylead_oauth_intent"])headers.append("set-cookie",clearCookie(n));
     return new Response(null,{status:302,headers});
    }
    return json({error:"Not found"},404);
