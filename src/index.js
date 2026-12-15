@@ -13,7 +13,7 @@ const userView = (u) => ({id:u.id,email:u.email,name:u.display_name||u.email.spl
 async function hashPassword(password,saltText) {
   const salt=saltText?unb64u(saltText):crypto.getRandomValues(new Uint8Array(16));
   const key=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]);
-  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:210000,hash:"SHA-256"},key,256);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:100000,hash:"SHA-256"},key,256);
   return {salt:b64u(salt),hash:b64u(bits)};
 }
 async function session(db,userId,headers) {
