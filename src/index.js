@@ -1,7 +1,7 @@
 const SESSION_TTL = 2592000;
 const enc = new TextEncoder();
 const json = (data, status=200, headers={}) => new Response(JSON.stringify(data), {status, headers:{ "content-type":"application/json; charset=utf-8", "cache-control":"no-store", ...headers }});
-const b64u = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/=/g,"").replace(/\\+/g,"-").replace(/\\//g,"_");
+const b64u = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
 const unb64u = (s) => { const v=s.replace(/-/g,"+").replace(/_/g,"/"); return Uint8Array.from(atob(v+"=".repeat((4-v.length%4)%4)),c=>c.charCodeAt(0)); };
 const random = (n=32) => b64u(crypto.getRandomValues(new Uint8Array(n)));
 const sha = async (s) => b64u(await crypto.subtle.digest("SHA-256",enc.encode(s)));
@@ -62,7 +62,7 @@ export default {
    if(path==="/api/auth/me"&&request.method==="GET"){const u=await me(request,env);return json({authenticated:!!u,user:u?userView(u):null});}
    if(path==="/api/auth/register"&&request.method==="POST"){
     const b=await request.json(),email=String(b.email||"").trim().toLowerCase(),password=String(b.password||""),name=String(b.name||"").trim().slice(0,80);
-    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254)return json({error:"Enter a valid email address."},400);
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return json({error:"Enter a valid email address."},400);
     if(password.length<10||password.length>128)return json({error:"Use a password between 10 and 128 characters."},400);
     if(!await limited(request,env,email,"register"))return json({error:"Too many attempts. Wait ten minutes."},429);
     if(await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first())return json({error:"An account with this email already exists. Please sign in."},409);
