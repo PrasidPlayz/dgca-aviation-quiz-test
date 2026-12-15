@@ -39,6 +39,7 @@
       .sky-account-value{overflow-wrap:anywhere;font-size:15px}
       .sky-account-note{color:#91a0b4;font-size:12px;margin-top:18px}
       #skyLogoutButton{width:100%;margin-top:22px;background:#3a1d25;border-color:#793847;color:#ffdce1}
+      #skyGoogleLinkButton{width:100%;margin-top:12px;border:1px solid #40516a;border-radius:10px;padding:11px;background:#172234;color:#edf3fb;font-weight:700}#skyGoogleLinkButton:disabled{opacity:.7}
       @media(max-width:520px){.top-actions{gap:7px;flex-wrap:wrap;justify-content:flex-end}#skyAccountButton{padding:8px 10px}}
     `;
     document.head.append(style);
@@ -47,12 +48,13 @@
     button.addEventListener("click",openAccount);
     const overlay=document.createElement("div");
     overlay.id="skyAccountOverlay";
-    overlay.innerHTML='<section class="sky-account-card" role="dialog" aria-modal="true" aria-labelledby="skyAccountTitle"><div class="sky-account-head"><h2 id="skyAccountTitle">Your account</h2><button class="sky-account-close" id="skyAccountClose" type="button" aria-label="Close">✕</button></div><div class="sky-account-label">Name</div><div class="sky-account-value" id="skyAccountName"></div><div class="sky-account-label">Email address</div><div class="sky-account-value" id="skyAccountEmail"></div><div class="sky-account-label">Member since</div><div class="sky-account-value" id="skyAccountCreated"></div><p class="sky-account-note">Your SkyLead practice account.</p><button id="skyLogoutButton" type="button">Sign out</button></section>';
+    overlay.innerHTML='<section class="sky-account-card" role="dialog" aria-modal="true" aria-labelledby="skyAccountTitle"><div class="sky-account-head"><h2 id="skyAccountTitle">Your account</h2><button class="sky-account-close" id="skyAccountClose" type="button" aria-label="Close">✕</button></div><div class="sky-account-label">Name</div><div class="sky-account-value" id="skyAccountName"></div><div class="sky-account-label">Email address</div><div class="sky-account-value" id="skyAccountEmail"></div><div class="sky-account-label">Member since</div><div class="sky-account-value" id="skyAccountCreated"></div><div class="sky-account-label">Google account</div><div class="sky-account-value" id="skyGoogleStatus"></div><button id="skyGoogleLinkButton" type="button">Link Google account</button><p class="sky-account-note">Your SkyLead practice account.</p><button id="skyLogoutButton" type="button">Sign out</button></section>';
     document.body.append(overlay);
     topActions.insertBefore(button,topActions.firstChild);
     document.getElementById("skyAccountClose").addEventListener("click",closeAccount);
     overlay.addEventListener("click",event=>{if(event.target===overlay)closeAccount();});
     document.getElementById("skyLogoutButton").addEventListener("click",logout);
+    document.getElementById("skyGoogleLinkButton").addEventListener("click",()=>{location.href="/api/auth/google/link";});
   }
   function openAccount(){
     if(!accountUser)return;
@@ -60,6 +62,8 @@
     document.getElementById("skyAccountEmail").textContent=accountUser.email||"";
     const date=accountUser.createdAt?new Date(Number(accountUser.createdAt)*1000):null;
     document.getElementById("skyAccountCreated").textContent=date&&!Number.isNaN(date.getTime())?date.toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"}):"";
+    document.getElementById("skyGoogleStatus").textContent=accountUser.googleLinked?"A Google account is linked.":"No Google account linked.";
+    const linkButton=document.getElementById("skyGoogleLinkButton");linkButton.hidden=!!accountUser.googleLinked;
     document.getElementById("skyAccountOverlay").classList.add("open");
   }
   function closeAccount(){document.getElementById("skyAccountOverlay")?.classList.remove("open");}
@@ -80,7 +84,7 @@
       const response=await fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"});
       if(!response.ok)throw new Error("Authentication service unavailable");
       const data=await response.json();
-      if(data.authenticated&&data.user)showAuthenticatedUser(data.user);
+      if(data.authenticated&&data.user){showAuthenticatedUser(data.user);if(new URLSearchParams(location.search).has("google_linked")){openAccount();history.replaceState(null,"",location.pathname+location.hash);}}
       else{
         accountUser=null;
         document.getElementById("skyAccountButton")?.remove();
