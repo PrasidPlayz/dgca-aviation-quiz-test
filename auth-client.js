@@ -32,6 +32,10 @@
       #skyAccountOverlay{position:fixed;inset:0;z-index:9000;display:none;place-items:center;padding:18px;background:#05080edb;backdrop-filter:blur(12px)}
       #skyAccountOverlay.open{display:grid}
       .sky-account-card{width:min(100%,430px);padding:25px;border:1px solid #344154;border-radius:20px;background:#111a27;color:#edf3fb;box-shadow:0 24px 80px #000a}
+      @media(prefers-reduced-motion:no-preference){#skyAccountOverlay.open{animation:skyAccountFade .22s ease both}#skyAccountOverlay.open .sky-account-card{animation:skyAccountRise .34s cubic-bezier(.2,.8,.2,1) both}#skyAccountButton{transition:transform .18s,border-color .18s,box-shadow .18s}#skyAccountButton:hover{transform:translateY(-2px);box-shadow:0 7px 22px #0005}}
+      @keyframes skyAccountFade{from{opacity:0}to{opacity:1}}
+      @keyframes skyAccountRise{from{opacity:0;transform:translateY(15px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+      @media(prefers-reduced-motion:reduce){#skyAccountOverlay.open,#skyAccountOverlay.open .sky-account-card,#skyAccountButton{animation:none!important;transition:none!important}}
       .sky-account-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
       .sky-account-card h2{margin:0;font-size:23px}
       .sky-account-close{padding:6px 10px}
