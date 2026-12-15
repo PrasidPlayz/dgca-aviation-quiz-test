@@ -672,7 +672,44 @@ html[data-level="atpl"] .site-footer a{color:#ffbd8a}
 html[data-level="atpl"] .site-footer a:hover{color:#ffe0ce}
 html[data-level="atpl"] .site-footer-bottom{border-top-color:rgba(255,151,111,.16);color:#a88b86}
 @media(max-width:680px){.site-footer{margin-top:24px;padding:22px 17px 16px;border-radius:17px}.site-footer-top{display:block}.site-footer-grid{grid-template-columns:1fr;gap:18px;padding:20px 0}.site-footer-bottom{display:grid;gap:5px}}
-</style></head><body><main class="wrap"><header class="top"><div class="brand"><div class="logo" aria-hidden="true">✈</div><div class="brand-copy"><div class="eyebrow">SKYLEAD GLOBAL</div><h1>DGCA Practice Hub</h1><span class="small">2 subjects · 400 MCQs</span></div></div><div class="top-actions"><div class="level-switch" role="group" aria-label="Training level"><button type="button" class="level-option is-active" data-level-choice="cpl" aria-pressed="true">CPL</button><button type="button" class="level-option" data-level-choice="atpl" aria-pressed="false">ATPL</button></div><a class="about-btn" href="https://www.skyleadglobal.com/" target="_blank" rel="noopener noreferrer">ABOUT ↗</a></div></header>
+</style></head><body class="auth-locked"><style>
+body.auth-locked{overflow:hidden}
+#authGate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:rgba(5,8,14,.95);backdrop-filter:blur(16px);color:#f8fafc}
+#authGate[hidden]{display:none}
+.auth-card{width:min(100%,420px);padding:28px;border:1px solid rgba(255,255,255,.13);border-radius:22px;background:#111722;box-shadow:0 24px 90px #0009}
+.auth-card h2{margin:8px 0;font-size:27px}
+.auth-kicker{color:#f59e0b;font-size:11px;font-weight:800;letter-spacing:.18em}
+.auth-sub{color:#aab5c5;font-size:14px;line-height:1.55;margin:0 0 20px}
+.auth-field{display:grid;gap:7px;margin:13px 0}
+.auth-field label{font-size:12px;color:#cbd5e1;font-weight:700}
+.auth-field input{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:11px;border:1px solid #344154;background:#0b111b;color:white;font:inherit}
+.auth-primary,.auth-google{width:100%;padding:13px;border-radius:11px;font-weight:800;cursor:pointer}
+.auth-primary{border:0;background:linear-gradient(110deg,#f97316,#dc2626);color:white;margin-top:8px}
+.auth-google{border:1px solid #465267;background:#1a2432;color:white;margin-top:12px}
+.auth-switch{width:100%;border:0;background:transparent;color:#fbbf24;padding:15px 5px 3px;cursor:pointer}
+.auth-divider{display:flex;align-items:center;gap:12px;color:#8290a4;font-size:11px;margin:15px 0}
+.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:#344154}
+#authMessage{min-height:20px;color:#fca5a5;font-size:12px;margin:10px 0 0}
+.auth-note{font-size:11px;color:#8190a5;line-height:1.5;margin-top:15px}
+</style>
+<div id="authGate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+ <div class="auth-card">
+  <div class="auth-kicker">SKYLEAD GLOBAL · DGCA PRACTICE HUB</div>
+  <h2 id="authTitle">Welcome back</h2>
+  <p class="auth-sub">Sign in to access your CPL and ATPL practice dashboard and keep your progress together.</p>
+  <form id="authForm">
+   <div class="auth-field" id="authNameField" hidden><label for="authName">Your name</label><input id="authName" maxlength="80" autocomplete="name" placeholder="Name"></div>
+   <div class="auth-field"><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></div>
+   <div class="auth-field"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" required minlength="10" maxlength="128" placeholder="At least 10 characters"></div>
+   <button class="auth-primary" id="authSubmit" type="submit">Sign in</button>
+  </form>
+  <button class="auth-switch" id="authSwitch" type="button">New here? Create an account</button>
+  <div class="auth-divider">OR</div>
+  <button class="auth-google" id="googleSignIn" type="button">Continue with Google</button>
+  <p id="authMessage" role="status" aria-live="polite"></p>
+  <p class="auth-note">Account access is required to practise on this test website. Email verification and password reset need an email-delivery service and are not enabled in this first stage.</p>
+ </div>
+</div><main class="wrap"><header class="top"><div class="brand"><div class="logo" aria-hidden="true">✈</div><div class="brand-copy"><div class="eyebrow">SKYLEAD GLOBAL</div><h1>DGCA Practice Hub</h1><span class="small">2 subjects · 400 MCQs</span></div></div><div class="top-actions"><div class="level-switch" role="group" aria-label="Training level"><button type="button" class="level-option is-active" data-level-choice="cpl" aria-pressed="true">CPL</button><button type="button" class="level-option" data-level-choice="atpl" aria-pressed="false">ATPL</button></div><a class="about-btn" href="https://www.skyleadglobal.com/" target="_blank" rel="noopener noreferrer">ABOUT ↗</a></div></header>
 <div id="atplConfirmModal" class="atpl-confirm-overlay" aria-hidden="true">
  <section class="atpl-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="atplConfirmTitle" aria-describedby="atplConfirmText">
   <p class="atpl-confirm-kicker">Training level change</p>
@@ -894,4 +931,4 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',(
 function syncSubjectCards(){const v=$('subject').value;document.querySelectorAll('[data-card]').forEach(card=>{const active=card.dataset.card===v;card.classList.toggle('is-selected',active);card.setAttribute('aria-current',active?'true':'false')});$('selectedSubjectName').textContent=v==='meteorology'?'Aviation Meteorology':'General Navigation & Aviation Instruments';$('selectedSubjectMeta').textContent=v==='meteorology'?'9 sections · 200 questions':'10 sections · 200 questions'}
 document.querySelectorAll('[data-subject]').forEach(btn=>btn.addEventListener('click',()=>{$('subject').value=btn.dataset.subject;syncSubjectCards();clearInterval(timer);$('resume').classList.add('hidden');loadBank();$('launchTitle').textContent='Ready for takeoff?';$('launchPanel')?.scrollIntoView({behavior:'smooth',block:'center'})}));
 $('quizHome').onclick=()=>{save('home');clearInterval(timer);$('quiz').classList.add('hidden');$('home').classList.remove('hidden');$('resume').classList.toggle('hidden',!localStorage.getItem(storeKey()));window.scrollTo(0,0)};$('resultsHome').onclick=()=>{$('results').classList.add('hidden');$('home').classList.remove('hidden');window.scrollTo(0,0)};$('subject').onchange=()=>{clearInterval(timer);$('resume').classList.add('hidden');syncSubjectCards();loadBank()};$('start').onclick=()=>begin();$('resume').onclick=()=>{begin(true);save('quiz')};$('clear').onclick=()=>{localStorage.removeItem(storeKey());$('resume').classList.add('hidden')};$('prev').onclick=()=>{if(i){i--;save();draw()}};$('next').onclick=()=>{if(i<items.length-1){i++;save();draw()}else finish()};$('mark').onclick=()=>{f[items[i].id]=!f[items[i].id];save();draw()};$('finish').onclick=()=>{if(confirm('Finish this attempt and view your score?'))finish()};$('reviewBtn').onclick=review;$('retry').onclick=()=>{localStorage.removeItem(storeKey());$('results').classList.add('hidden');$('home').classList.remove('hidden');$('resume').classList.add('hidden')};$("showSupportQr").onclick=()=>{$("supportQr").classList.toggle("show");$("showSupportQr").textContent=$("supportQr").classList.contains("show")?"Hide QR code":"Show UPI QR code"};syncSubjectCards();syncModeCards();initAtplChoices();init();
-</script></body></html>
+</script><script src="auth-client.js"></script></body></html>
