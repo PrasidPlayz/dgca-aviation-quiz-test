@@ -709,6 +709,16 @@ html[data-level="atpl"] .hero-art:after{background:radial-gradient(circle,rgba(2
  .sky-motion-ready{opacity:0;transform:translate3d(0,16px,0);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1);transition-delay:var(--sky-reveal-delay,0ms)}
  .sky-motion-ready.sky-motion-visible{opacity:1;transform:translate3d(0,0,0)}
 }
+
+/* ATPL has its own warm-spectrum radar and route animation. */
+.atpl-hero-art{isolation:isolate}
+.atpl-hero-art:before{content:"";position:absolute;z-index:0;inset:2%;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0deg,transparent 270deg,rgba(255,126,79,.22) 315deg,transparent 360deg);-webkit-mask:radial-gradient(circle,transparent 0 23%,#000 24% 100%);mask:radial-gradient(circle,transparent 0 23%,#000 24% 100%);animation:skyRadarRotate 11s linear infinite}
+.atpl-hero-art svg{position:relative;z-index:1}
+.atpl-hero-art svg path{stroke-dasharray:7 10;animation:skyRouteFlow 10s linear infinite}
+.atpl-hero-art svg circle:nth-of-type(1){transform-origin:290px 113px;animation:skyRadarPulse 7s ease-in-out infinite}
+.atpl-hero-art svg circle:last-of-type{animation:skySignalBlink 2s ease-in-out infinite}
+.atpl-hero:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 78% 50%,rgba(255,105,76,.12),transparent 43%);animation:skyAmbient 8s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.atpl-hero-art:before,.atpl-hero-art svg path,.atpl-hero-art svg circle,.atpl-hero:before{animation:none!important}}
 </style></head><body class="auth-locked"><style>
 body.auth-locked{overflow:hidden}
 #authGate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:rgba(5,8,14,.95);backdrop-filter:blur(16px);color:#f8fafc}
