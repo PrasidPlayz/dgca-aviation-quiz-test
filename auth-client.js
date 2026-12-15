@@ -65,7 +65,7 @@
   function closeAccount(){document.getElementById("skyAccountOverlay")?.classList.remove("open");}
   function showAuthenticatedUser(user){
     accountUser=user;window.skyLeadUser=user;
-    gate.hidden=true;document.body.classList.remove("auth-locked");
+    gate.hidden=true;gate.classList.remove("auth-checking");document.body.classList.remove("auth-locked");
     buildAccountUI();
     document.dispatchEvent(new CustomEvent("skylead:authenticated",{detail:user}));
   }
@@ -84,10 +84,10 @@
       else{
         accountUser=null;
         document.getElementById("skyAccountButton")?.remove();
-        gate.hidden=false;document.body.classList.add("auth-locked");
+        gate.hidden=false;gate.classList.remove("auth-checking");document.body.classList.add("auth-locked");
       }
     }catch(error){
-      gate.hidden=false;document.body.classList.add("auth-locked");
+      gate.hidden=false;gate.classList.remove("auth-checking");document.body.classList.add("auth-locked");
       message.textContent="The sign-in service is unavailable. Please refresh and try again.";
     }
   }
