@@ -115,6 +115,6 @@ export default {
     return new Response(null,{status:302,headers});
    }
    return json({error:"Not found"},404);
-  } catch(e) { console.error("SkyLead auth failure:", e?.stack || e); return json({error:"The authentication service encountered an error.",diagnostic:String(e?.message || e).slice(0,240)},500); }
+  } catch(e) { console.error("SkyLead auth failure:", e?.stack || e); return json({error:"The authentication service encountered an error."},500); }
  }
 };
