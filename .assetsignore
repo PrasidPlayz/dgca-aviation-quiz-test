@@ -1,0 +1,8 @@
+.git/
+.github/
+node_modules/
+src/
+schema.sql
+wrangler.toml
+.assetsignore
+README.md
