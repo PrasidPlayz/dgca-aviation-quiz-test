@@ -1,6 +1,6 @@
 const SESSION_TTL = 2592000;
 const enc = new TextEncoder();
-const json = (data, status=200, headers={}) => new Response(JSON.stringify(data), {status, headers:{ "content-type":"application/json; charset=utf-8", "cache-control":"no-store", ...headers }});
+const json = (data, status=200, headers={}) => { const h=new Headers({"content-type":"application/json; charset=utf-8","cache-control":"no-store"}); for (const [k,v] of new Headers(headers)) h.append(k,v); return new Response(JSON.stringify(data),{status,headers:h}); };
 const b64u = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
 const unb64u = (s) => { const v=s.replace(/-/g,"+").replace(/_/g,"/"); return Uint8Array.from(atob(v+"=".repeat((4-v.length%4)%4)),c=>c.charCodeAt(0)); };
 const random = (n=32) => b64u(crypto.getRandomValues(new Uint8Array(n)));
