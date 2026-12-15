@@ -10,7 +10,8 @@
   const nameInput=document.getElementById("authName");
   const emailInput=document.getElementById("authEmail");
   const passwordInput=document.getElementById("authPassword");
-  let mode="login";
+  const topActions=document.querySelector(".top-actions");
+  let mode="login",accountUser=null;
   function setMode(next){
     mode=next;
     const registering=mode==="register";
@@ -22,10 +23,56 @@
     passwordInput.autocomplete=registering?"new-password":"current-password";
     message.textContent="";
   }
+  function buildAccountUI(){
+    if(!topActions||document.getElementById("skyAccountButton"))return;
+    const style=document.createElement("style");
+    style.textContent=`
+      #skyAccountButton{padding:9px 13px;border:1px solid #40516a;border-radius:11px;background:#172234;color:#edf3fb;font-weight:750;font-size:13px}
+      #skyAccountButton:hover{border-color:#86b6ff}
+      #skyAccountOverlay{position:fixed;inset:0;z-index:9000;display:none;place-items:center;padding:18px;background:#05080edb;backdrop-filter:blur(12px)}
+      #skyAccountOverlay.open{display:grid}
+      .sky-account-card{width:min(100%,430px);padding:25px;border:1px solid #344154;border-radius:20px;background:#111a27;color:#edf3fb;box-shadow:0 24px 80px #000a}
+      .sky-account-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+      .sky-account-card h2{margin:0;font-size:23px}
+      .sky-account-close{padding:6px 10px}
+      .sky-account-label{margin:22px 0 4px;color:#91a0b4;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+      .sky-account-value{overflow-wrap:anywhere;font-size:15px}
+      .sky-account-note{color:#91a0b4;font-size:12px;margin-top:18px}
+      #skyLogoutButton{width:100%;margin-top:22px;background:#3a1d25;border-color:#793847;color:#ffdce1}
+      @media(max-width:520px){.top-actions{gap:7px;flex-wrap:wrap;justify-content:flex-end}#skyAccountButton{padding:8px 10px}}
+    `;
+    document.head.append(style);
+    const button=document.createElement("button");
+    button.id="skyAccountButton";button.type="button";button.textContent="My account";
+    button.addEventListener("click",openAccount);
+    const overlay=document.createElement("div");
+    overlay.id="skyAccountOverlay";
+    overlay.innerHTML='<section class="sky-account-card" role="dialog" aria-modal="true" aria-labelledby="skyAccountTitle"><div class="sky-account-head"><h2 id="skyAccountTitle">Your account</h2><button class="sky-account-close" id="skyAccountClose" type="button" aria-label="Close">✕</button></div><div class="sky-account-label">Name</div><div class="sky-account-value" id="skyAccountName"></div><div class="sky-account-label">Email address</div><div class="sky-account-value" id="skyAccountEmail"></div><div class="sky-account-label">Member since</div><div class="sky-account-value" id="skyAccountCreated"></div><p class="sky-account-note">Your SkyLead practice account.</p><button id="skyLogoutButton" type="button">Sign out</button></section>';
+    document.body.append(overlay);
+    topActions.insertBefore(button,topActions.firstChild);
+    document.getElementById("skyAccountClose").addEventListener("click",closeAccount);
+    overlay.addEventListener("click",event=>{if(event.target===overlay)closeAccount();});
+    document.getElementById("skyLogoutButton").addEventListener("click",logout);
+  }
+  function openAccount(){
+    if(!accountUser)return;
+    document.getElementById("skyAccountName").textContent=accountUser.name||"SkyLead member";
+    document.getElementById("skyAccountEmail").textContent=accountUser.email||"";
+    const date=accountUser.createdAt?new Date(Number(accountUser.createdAt)*1000):null;
+    document.getElementById("skyAccountCreated").textContent=date&&!Number.isNaN(date.getTime())?date.toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"}):"";
+    document.getElementById("skyAccountOverlay").classList.add("open");
+  }
+  function closeAccount(){document.getElementById("skyAccountOverlay")?.classList.remove("open");}
+  function showAuthenticatedUser(user){
+    accountUser=user;window.skyLeadUser=user;
+    gate.hidden=true;document.body.classList.remove("auth-locked");
+    buildAccountUI();
+    document.dispatchEvent(new CustomEvent("skylead:authenticated",{detail:user}));
+  }
   async function api(path,body){
     const response=await fetch("/api/auth/"+path,{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
     const data=await response.json().catch(()=>({}));
-    if(!response.ok)throw new Error(data.diagnostic?(data.error+" ("+data.diagnostic+")"):(data.error||"Unable to sign in."));
+    if(!response.ok)throw new Error(data.error||"Unable to sign in.");
     return data;
   }
   async function checkSession(){
@@ -33,31 +80,34 @@
       const response=await fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"});
       if(!response.ok)throw new Error("Authentication service unavailable");
       const data=await response.json();
-      if(data.authenticated&&data.user){
-        gate.hidden=true;
-        document.body.classList.remove("auth-locked");
-        window.skyLeadUser=data.user;
-        document.dispatchEvent(new CustomEvent("skylead:authenticated",{detail:data.user}));
-      }else{
-        gate.hidden=false;
-        document.body.classList.add("auth-locked");
+      if(data.authenticated&&data.user)showAuthenticatedUser(data.user);
+      else{
+        accountUser=null;
+        document.getElementById("skyAccountButton")?.remove();
+        gate.hidden=false;document.body.classList.add("auth-locked");
       }
     }catch(error){
-      gate.hidden=false;
-      document.body.classList.add("auth-locked");
-      message.textContent="The sign-in service is not connected yet. Backend deployment is required before practice can begin.";
+      gate.hidden=false;document.body.classList.add("auth-locked");
+      message.textContent="The sign-in service is unavailable. Please refresh and try again.";
     }
   }
+  async function logout(){
+    const button=document.getElementById("skyLogoutButton");
+    button.disabled=true;button.textContent="Signing out…";
+    try{
+      await api("logout",{});
+      closeAccount();accountUser=null;window.skyLeadUser=null;
+      document.getElementById("skyAccountButton")?.remove();
+      gate.hidden=false;document.body.classList.add("auth-locked");
+      setMode("login");message.textContent="You have been signed out.";
+    }catch(error){button.disabled=false;button.textContent="Sign out";alert("Could not sign out. Please try again.");}
+  }
   form.addEventListener("submit",async function(event){
-    event.preventDefault();
-    submit.disabled=true;
-    message.textContent="Please wait…";
+    event.preventDefault();submit.disabled=true;message.textContent="Please wait…";
     try{
       const data=await api(mode,{name:nameInput.value.trim(),email:emailInput.value.trim(),password:passwordInput.value});
-      window.skyLeadUser=data.user;
-      gate.hidden=true;
-      document.body.classList.remove("auth-locked");
-      document.dispatchEvent(new CustomEvent("skylead:authenticated",{detail:data.user}));
+      if(!data.user)throw new Error("Account response was incomplete. Please try again.");
+      showAuthenticatedUser(data.user);
     }catch(error){message.textContent=error.message;}
     finally{submit.disabled=false;}
   });
