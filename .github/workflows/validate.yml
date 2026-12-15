@@ -1,0 +1,23 @@
+name: Validate test website
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check src/index.js
+          node --check auth-client.js
+      - name: Validate question-bank JSON
+        run: |
+          node -e "const fs=require('fs'); for (const f of fs.readdirSync('.').filter(x=>x.endsWith('.json'))) { JSON.parse(fs.readFileSync(f,'utf8')); console.log('Valid:',f); }"
