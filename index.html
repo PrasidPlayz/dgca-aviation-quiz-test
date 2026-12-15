@@ -675,7 +675,7 @@ html[data-level="atpl"] .site-footer-bottom{border-top-color:rgba(255,151,111,.1
 </style></head><body class="auth-locked"><style>
 body.auth-locked{overflow:hidden}
 #authGate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:rgba(5,8,14,.95);backdrop-filter:blur(16px);color:#f8fafc}
-#authGate[hidden]{display:none}
+#authGate[hidden]{display:none}#authGate.auth-checking .auth-card{visibility:hidden}#authGate.auth-checking:after{content:"Checking your session…";position:absolute;color:#cbd5e1;font-size:14px;font-weight:650;letter-spacing:.03em}
 .auth-card{width:min(100%,420px);padding:28px;border:1px solid rgba(255,255,255,.13);border-radius:22px;background:#111722;box-shadow:0 24px 90px #0009}
 .auth-card h2{margin:8px 0;font-size:27px}
 .auth-kicker{color:#f59e0b;font-size:11px;font-weight:800;letter-spacing:.18em}
@@ -692,7 +692,7 @@ body.auth-locked{overflow:hidden}
 #authMessage{min-height:20px;color:#fca5a5;font-size:12px;margin:10px 0 0}
 .auth-note{font-size:11px;color:#8190a5;line-height:1.5;margin-top:15px}
 </style>
-<div id="authGate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+<div id="authGate" class="auth-checking" role="dialog" aria-modal="true" aria-labelledby="authTitle">
  <div class="auth-card">
   <div class="auth-kicker">SKYLEAD GLOBAL · DGCA PRACTICE HUB</div>
   <h2 id="authTitle">Welcome back</h2>
